@@ -149,7 +149,7 @@ class VrRenderer(
     // GPU buffers for Quest hand mesh (allocated once; updated with glBufferSubData).
     private val meshBuffers = IntArray(3) // [VAO, VBO, IBO]
     private var meshBuffersBuilt = false
-    @Volatile var handStyle: Int = HAND_STYLE_QUEST
+    @Volatile var currentHandStyle: Int = HAND_STYLE_QUEST
 
     fun bindCameraSource(provider: CameraFrameProvider) {
         cameraFrameProvider = provider
@@ -160,9 +160,9 @@ class VrRenderer(
     }
 
     fun setHandStyle(style: Int) {
-        handStyle = if (style == HAND_STYLE_SKELETON || style == HAND_STYLE_QUEST) style else HAND_STYLE_QUEST
+        currentHandStyle = if (style == HAND_STYLE_SKELETON || style == HAND_STYLE_QUEST) style else HAND_STYLE_QUEST
         panelDirty = true
-        onStatusUpdate?.invoke(buildHandStatus() + " - " + if (handStyle == HAND_STYLE_QUEST) "Quest Hands" else "Skeleton")
+        onStatusUpdate?.invoke(buildHandStatus() + " - " + if (currentHandStyle == HAND_STYLE_QUEST) "Quest Hands" else "Skeleton")
     }
 
     fun onTouchFallback(event: MotionEvent) {
@@ -268,8 +268,8 @@ class VrRenderer(
         // Hands and rays.
         drawHand(gestureBridge.leftHand)
         drawHand(gestureBridge.rightHand)
-        if (handStyle == HAND_STYLE_QUEST) drawHandSkeletonOverlay(gestureBridge.leftHand)
-        if (handStyle == HAND_STYLE_QUEST) drawHandSkeletonOverlay(gestureBridge.rightHand)
+        if (currentHandStyle == HAND_STYLE_QUEST) drawHandSkeletonOverlay(gestureBridge.leftHand)
+        if (currentHandStyle == HAND_STYLE_QUEST) drawHandSkeletonOverlay(gestureBridge.rightHand)
         drawInteractionRay(gestureBridge.activeHand())
     }
 
@@ -368,7 +368,7 @@ class VrRenderer(
     }
 
     private fun drawHand(hand: HandState) {
-        if (handStyle == HAND_STYLE_QUEST) {
+        if (currentHandStyle == HAND_STYLE_QUEST) {
             drawQuestHand(hand)
             return
         }
@@ -689,7 +689,7 @@ class VrRenderer(
                         SpatialUiState.Action.TOGGLE_PASSTHROUGH -> AppConfig.passthroughEnabled = !AppConfig.passthroughEnabled
                         SpatialUiState.Action.RECALIBRATE -> { AppConfig.ipdMeters = 0.062f; AppConfig.lensDistortionK1 = 0.22f }
                         SpatialUiState.Action.TOGGLE_HAND_STYLE -> {
-                            handStyle = if (uiState.questHands) HAND_STYLE_QUEST else HAND_STYLE_SKELETON
+                            currentHandStyle = if (uiState.questHands) HAND_STYLE_QUEST else HAND_STYLE_SKELETON
                         }
                         SpatialUiState.Action.NONE -> {}
                     }
@@ -711,7 +711,7 @@ class VrRenderer(
         uiState.handStatus = buildHandStatus()
         uiState.fps = currentFps
         uiState.passthrough = AppConfig.passthroughEnabled
-        uiState.questHands = handStyle == HAND_STYLE_QUEST
+        uiState.questHands = currentHandStyle == HAND_STYLE_QUEST
         uiState.lastAction = SpatialUiState.Action.NONE
         // Refresh UI at most 5x/s (avoid re-uploading the panel texture every frame).
         if (now - lastUiRefreshMs >= 200) {
