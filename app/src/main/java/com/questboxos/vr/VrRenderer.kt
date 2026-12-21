@@ -516,11 +516,11 @@ class VrRenderer(
 
         val stride = 8 * 4
         GLES32.glEnableVertexAttribArray(meshLocPos)
-        GLES32.glVertexAttribPointer(meshLocPos, 3, GLES32.GL_FLOAT, false, stride, 0L)
+        GLES32.glVertexAttribPointer(meshLocPos, 3, GLES32.GL_FLOAT, false, stride, 0)
         GLES32.glEnableVertexAttribArray(meshLocNormal)
-        GLES32.glVertexAttribPointer(meshLocNormal, 3, GLES32.GL_FLOAT, false, stride, 3L * 4)
+        GLES32.glVertexAttribPointer(meshLocNormal, 3, GLES32.GL_FLOAT, false, stride, 3 * 4)
         GLES32.glEnableVertexAttribArray(meshLocUv)
-        GLES32.glVertexAttribPointer(meshLocUv, 2, GLES32.GL_FLOAT, false, stride, 6L * 4)
+        GLES32.glVertexAttribPointer(meshLocUv, 2, GLES32.GL_FLOAT, false, stride, 6 * 4)
         GLES32.glBindVertexArray(0)
     }
 
@@ -658,6 +658,7 @@ class VrRenderer(
     }
 
     private fun handleGestures() {
+        val now = SystemClock.uptimeMillis()
         // Recenter gesture (fist hold) or pending request.
         if (gestureBridge.consumeRecenter()) {
             pendingRecenter = true
